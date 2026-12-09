@@ -4,12 +4,10 @@ on:
   push:
     branches: ['main']
     paths-ignore:
-      - 'website/**'
       - '**/README.md'
       - 'integration-tests/**'
   pull_request:
     paths-ignore:
-      - 'website/**'
       - '**/README.md'
       - 'integration-tests/**'
 
@@ -20,16 +18,14 @@ permissions:
 jobs:
   detect_affected_workspaces:
     name: Detect affected TS workspaces
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     outputs:
       package_directories: ${{ steps.detect.outputs.package_directories }}
       packages_with_shared_sync_service: ${{ steps.detect.outputs.packages_with_shared_sync_service }}
       packages_without_shared_sync_service: ${{ steps.detect.outputs.packages_without_shared_sync_service }}
-      example_directories: ${{ steps.detect.outputs.example_directories }}
       has_packages: ${{ steps.detect.outputs.has_packages }}
       has_shared_sync_service_packages: ${{ steps.detect.outputs.has_shared_sync_service_packages }}
       has_non_shared_sync_service_packages: ${{ steps.detect.outputs.has_non_shared_sync_service_packages }}
-      has_examples: ${{ steps.detect.outputs.has_examples }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +47,7 @@ jobs:
     name: Build and typecheck ${{ matrix.package_dir }}
     needs: [detect_affected_workspaces]
     if: ${{ needs.detect_affected_workspaces.outputs.has_packages == 'true' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -87,7 +83,7 @@ jobs:
     name: 'Test ${{ matrix.package_dir }} w/ sync-service'
     needs: [detect_affected_workspaces, ensure_sync_service_image]
     if: ${{ needs.detect_affected_workspaces.outputs.has_shared_sync_service_packages == 'true' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -143,10 +139,8 @@ jobs:
     name: 'Test ${{ matrix.package_dir }}'
     needs: [detect_affected_workspaces]
     if: ${{ needs.detect_affected_workspaces.outputs.has_non_shared_sync_service_packages == 'true' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    # agents-runtime integration tests boot and migrate an isolated Electric Agents
-    # backend, then run with V8 coverage enabled. On CI this can exceed 10m.
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -165,13 +159,7 @@ jobs:
           cache: pnpm
 
       - name: Install Node dependencies
-        run: |
-          package_name="$(jq -r .name package.json)"
-          if [ "$package_name" = "@electric-ax/agents-runtime" ]; then
-            pnpm --filter "$package_name..." --filter "@electric-ax/agents-server..." install --frozen-lockfile
-          else
-            pnpm --filter "$package_name..." install --frozen-lockfile
-          fi
+        run: pnpm --filter "$(jq -r .name package.json)..." install --frozen-lockfile
 
       - name: Build Node dependencies, if any
         run: pnpm -r --filter "$(jq '.name' -r package.json)^..." build
@@ -195,34 +183,3 @@ jobs:
           fail_ci_if_error: true
           flags: typescript,unit-tests,${{ matrix.package_dir }}
           files: ./junit/test-report.junit.xml
-
-  check_and_build_examples:
-    name: Check and build ${{ matrix.example_folder }}
-    needs:
-      [
-        detect_affected_workspaces,
-        build_and_test_packages_with_shared_sync_service,
-        build_and_test_packages_without_shared_sync_service,
-      ]
-    if: ${{ always() && needs.detect_affected_workspaces.outputs.has_examples == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
-    runs-on: blacksmith-2vcpu-ubuntu-2404
-    strategy:
-      fail-fast: false
-      matrix:
-        example_folder: ${{ fromJson(needs.detect_affected_workspaces.outputs.example_directories) }}
-    defaults:
-      run:
-        working-directory: ${{ matrix.example_folder }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.tool-versions'
-          cache: pnpm
-      - run: pnpm --filter "$(jq -r .name package.json)..." --filter @electric-examples/shared install --frozen-lockfile
-      - run: pnpm -r --filter "$(jq '.name' -r package.json)^..." build
-      - run: pnpm --if-present run prepare
-      - run: pnpm --if-present run typecheck
-      - run: pnpm --if-present run build
-      - run: pnpm --if-present run test --run

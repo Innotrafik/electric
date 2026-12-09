@@ -1,7 +1,7 @@
 ---
 name: electric-deployment
 description: >
-  Deploy Electric via Docker, Docker Compose, or Electric Cloud. Covers
+  Deploy Electric via Docker or Docker Compose. Covers
   DATABASE_URL (direct connection, not pooler), ELECTRIC_SECRET (required
   since v1.x), ELECTRIC_INSECURE for dev, wal_level=logical,
   max_replication_slots, ELECTRIC_STORAGE_DIR persistence,
@@ -13,7 +13,7 @@ type: lifecycle
 library: electric
 library_version: '1.5.10'
 sources:
-  - 'electric-sql/electric:website/docs/guides/deployment.md'
+  - 'electric-sql/electric:docs/sync/guides/deployment.md'
   - 'electric-sql/electric:packages/sync-service/dev/postgres.conf'
   - 'electric-sql/electric:packages/sync-service/CHANGELOG.md'
 ---
@@ -57,13 +57,6 @@ services:
 
 volumes:
   electric_data:
-```
-
-### Electric Cloud
-
-```sh
-npx @electric-sql/start my-app
-pnpm claim && pnpm deploy
 ```
 
 ## Core Patterns
@@ -167,7 +160,7 @@ electric:
 
 Electric caches shape logs on disk. Ephemeral storage causes full re-sync on every container restart.
 
-Source: `website/docs/guides/deployment.md:133-157`
+Source: `docs/sync/guides/deployment.md:133-157`
 
 ### HIGH Bun proxy bottlenecks at 256 concurrent fetches
 

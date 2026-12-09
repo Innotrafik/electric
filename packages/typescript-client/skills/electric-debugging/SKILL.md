@@ -19,7 +19,7 @@ sources:
   - 'electric-sql/electric:packages/typescript-client/src/client.ts'
   - 'electric-sql/electric:packages/typescript-client/src/fetch.ts'
   - 'electric-sql/electric:packages/typescript-client/src/error.ts'
-  - 'electric-sql/electric:website/docs/guides/troubleshooting.md'
+  - 'electric-sql/electric:docs/sync/guides/troubleshooting.md'
 ---
 
 This skill builds on electric-shapes and electric-proxy-auth. Read those first.
@@ -157,7 +157,7 @@ reverse_proxy localhost:3000 {
 
 Nginx and Caddy buffer responses by default, causing long delays for SSE live updates. Disable buffering for Electric endpoints. Do NOT disable caching entirely — Electric uses cache headers for request collapsing.
 
-Source: `website/docs/guides/troubleshooting.md:69-109`
+Source: `docs/sync/guides/troubleshooting.md:69-109`
 
 ### MEDIUM Running 6+ shapes in local dev without HTTP/2
 
@@ -181,7 +181,7 @@ EOF
 
 Browser HTTP/1.1 limits to 6 TCP connections per origin. With many shapes, requests queue behind each other. Use Caddy as a local HTTP/2 proxy.
 
-Source: `website/docs/guides/troubleshooting.md:28-53`
+Source: `docs/sync/guides/troubleshooting.md:28-53`
 
 ### HIGH Leaving replication slot active when Electric is stopped
 
@@ -207,7 +207,7 @@ psql -c "SELECT pg_reload_conf();"
 
 Replication slots retain WAL indefinitely when Electric is disconnected. Postgres disk fills up. Either drop the slot or set `max_slot_wal_keep_size`.
 
-Source: `website/docs/guides/troubleshooting.md:203-316`
+Source: `docs/sync/guides/troubleshooting.md:203-316`
 
 See also: electric-deployment/SKILL.md — Many sync issues stem from deployment configuration.
 See also: electric-shapes/SKILL.md — onError semantics and backoff behavior.

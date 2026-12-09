@@ -21,8 +21,6 @@ logs
 .jj
 
 # repo areas not needed for the agent-server image build
-examples
-website
 integration-tests
 
 # large generated Elixir artifacts

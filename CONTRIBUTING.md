@@ -1,51 +1,27 @@
-# Contributing to ElectricSQL
+# Contributing
 
-Welcome to the ElectricSQL developer community. Thanks for taking the time to contribute!
+This fork exists for Innotrafik's use of the Electric sync engine and clients. See the
+[README](./README.md) for the scope.
 
-This guide covers two main topics:
+## Bugs
 
-1. the [legal terms](#legal-terms) under which you contribute to the project
-2. the [guidelines](#contributor-guidelines) for how to contribute to the project
+1. Search the open issues of this repository first.
+2. Open an issue with the versions, the shape definition and a reproduction. A failing test or a
+   small script is the best reproduction.
 
-## Legal terms
+If the bug is also in upstream, put the link to the upstream issue in your issue.
 
-ElectricSQL operates under the
-[default GitHub terms](https://help.github.com/en/articles/github-terms-of-service#6-contributions-under-repository-license),
-where your contributions are licensed under the terms of our
-contributor license agreement. The
-[ElectricSQL Contributor License Agreement](https://github.com/electric-sql/meta/blob/master/CLA.md) ("CLA") is a legal agreement that essentially assigns the IP in your contributions to the ElectricSQL project.
+## Pull requests
 
-### How do I accept the CLA?
+1. Make a branch from `main`.
+2. Add a test that fails without your change.
+3. Run the tests of each package that you changed (see the README).
+4. Add a changeset (`pnpm exec changeset`) when you change a published package.
+5. Open the pull request against `Innotrafik/electric`, not against upstream.
 
-The **ElectricSQL repositories** are defined as any repository hosted on the GitHub platform within the [electric-sql](https://github.com/electric-sql) organisation. By contributing code to any of the ElectricSQL repositories, for example by pushing commits to GitHub and / or by raising a Pull Request, you indicate your acceptance of the CLA.
+You keep the copyright of your contribution. By contributing, you license it under the Apache
+License 2.0, as section 5 of the [LICENSE](./LICENSE) says.
 
-<blockquote>
-  :warning: Do not contribute code to any of the ElectricSQL repositories unless you accept the ElectricSQL Contributor License Agreement. Contributing code to the ElectricSQL repositories indicates your acceptance of the terms.
-</blockquote>
+## Conduct
 
-## Contributor Guidelines
-
-Please read the guidance below about what to do if you:
-
-- [found a bug](#did-you-find-a-bug)
-- [fixed a bug](#did-you-write-a-patch-that-fixes-a-bug)
-- [want to add a new feature or change an existing one](#do-you-intend-to-add-a-new-feature-or-change-an-existing-one)
-
-### Did you find a bug?
-
-- ensure that the bug was not already reported by searching on GitHub under the relevant issue tracker
-- if you're unable to find an open issue addressing the problem, open a new one
-
-Be sure to include a title and clear description, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring.
-
-### Did you write a patch that fixes a bug?
-
-- open a new GitHub pull request with the patch
-- ensure the PR description clearly describes the problem and solution. Include the relevant issue number if applicable
-
-### Do you intend to add a new feature or change an existing one?
-
-- say hello and suggest your change on the discussion channels for the [ElectricSQL community](https://electric-sql.com/about/community)
-- assuming you get positive feedback, raise a Pull Request against your fork/branch to track the development of the feature and discuss the implementation
-
-Then write some code ;) We welcome contributions and encourage you to pitch in :)
+See the [Code of Conduct](./CODE_OF_CONDUCT.md).

@@ -15,7 +15,7 @@ permissions:
 jobs:
   build_and_test:
     name: Build and test electric-telemetry
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: packages/electric-telemetry

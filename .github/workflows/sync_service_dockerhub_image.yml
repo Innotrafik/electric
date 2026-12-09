@@ -37,7 +37,7 @@ env:
 jobs:
   derive_build_vars:
     name: Derive build variables from the source code
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     outputs:
       build_mode: ${{ steps.git_ref.outputs.build_mode }}
       short_commit_sha: ${{ steps.vars.outputs.short_commit_sha }}

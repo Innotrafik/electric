@@ -15,7 +15,7 @@ requires:
   - electric-shapes
 sources:
   - 'electric-sql/electric:AGENTS.md'
-  - 'electric-sql/electric:website/docs/guides/shapes.md'
+  - 'electric-sql/electric:docs/sync/guides/shapes.md'
 ---
 
 This skill builds on electric-shapes. Read it first for ShapeStream configuration.

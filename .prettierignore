@@ -14,18 +14,6 @@ pnpm-lock.yaml
 sst-env.d.ts
 sst.config.ts
 
-# Ignore website markdown files to prevent underscore escaping issues
-website/**/*.md
-
-# Ignore internal Vitepress files
-website/.vitepress
-
-# Ignore website partials (documentation code snippets)
-website/src/partials/**
-
-# Ignore static files used by website
-website/public
-website/static
 
 # Ignore Elixir projects
 packages/electric-telemetry
@@ -36,3 +24,6 @@ packages/sync-service
 _build
 deps
 integration-tests
+
+# Moved VitePress docs: Prettier escapes underscores in them
+docs/sync/**/*.md

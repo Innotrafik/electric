@@ -19,7 +19,7 @@ permissions:
 jobs:
   build_and_test:
     name: 'Build and test sync-service, pg${{ matrix.postgres_version }}'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: packages/sync-service
@@ -129,7 +129,7 @@ jobs:
 
   oracle_property_test:
     name: 'Oracle property test, pg17'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: packages/sync-service
@@ -171,7 +171,7 @@ jobs:
 
   oracle_property_test_with_restarts:
     name: 'Oracle property test with restarts (${{ matrix.restart_type }})'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: packages/sync-service
@@ -220,7 +220,7 @@ jobs:
 
   performance_test:
     name: 'Performance test, pg17'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: packages/sync-service
