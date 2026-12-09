@@ -86,6 +86,16 @@ cd packages/typescript-client
 pnpm exec vitest run
 ```
 
+The full-stack integration tests use [Lux](https://github.com/hawk/lux). Prepare them once,
+then run them:
+
+```sh
+(cd packages/sync-service && MIX_TARGET=application mix deps.get)
+cd integration-tests
+make lux
+./run.sh
+```
+
 On macOS, a GNU `ar` on `PATH` (for example from Homebrew binutils) breaks the build of the
 `pg_query_ex` dependency. Build it with the Apple tools:
 

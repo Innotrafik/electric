@@ -33,6 +33,10 @@ Durable Streams, website or example code back.
 - Run the engine for the TS tests: in `packages/sync-service`,
   `set -a; source .env.dev; set +a; mix run --no-halt` (port 3000).
 - Build all TS packages: `pnpm -r --filter './packages/**' build`.
+- Integration tests (Lux): run `make lux` once in `integration-tests`, and
+  `MIX_TARGET=application mix deps.get` once in `packages/sync-service`. Then run
+  `./run.sh` or `./run.sh tests/<name>.lux` in `integration-tests`. `run.sh` uses `/bin/dash`
+  on macOS, because the readline line wrapping of bash breaks the command matches.
 - Format before you commit: `mix format` (Elixir) and `pnpm format` (TS). The pre-commit hook
   runs `lint-staged`.
 
