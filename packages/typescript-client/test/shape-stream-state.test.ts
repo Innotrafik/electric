@@ -185,6 +185,7 @@ describe(`shape stream state machine`, () => {
       connectionDuration: 5000,
       wasAborted: false,
       hadUnflushedMessages: false,
+      advancedOffset: false,
       minConnectionDuration: 1000,
       maxShortConnections: 3,
     })
@@ -205,6 +206,7 @@ describe(`shape stream state machine`, () => {
       connectionDuration: 100,
       wasAborted: false,
       hadUnflushedMessages: false,
+      advancedOffset: false,
       minConnectionDuration: 1000,
       maxShortConnections: 3,
     })
@@ -225,6 +227,7 @@ describe(`shape stream state machine`, () => {
       connectionDuration: 100,
       wasAborted: false,
       hadUnflushedMessages: false,
+      advancedOffset: false,
       minConnectionDuration: 1000,
       maxShortConnections: 3,
     })
@@ -246,12 +249,56 @@ describe(`shape stream state machine`, () => {
       connectionDuration: 100, // short duration, but aborted intentionally
       wasAborted: true,
       hadUnflushedMessages: false,
+      advancedOffset: false,
       minConnectionDuration: 1000,
       maxShortConnections: 3,
     })
 
     expect(transition.state).toBeInstanceOf(LiveState)
     expect(transition.state.consecutiveShortSseConnections).toBe(1) // unchanged
+    expect(transition.wasShortConnection).toBe(false)
+    expect(transition.fellBackToLongPolling).toBe(false)
+  })
+
+  // A short connection that moved the offset is a catch-up the server
+  // closed after sending it, not a sign that a proxy is buffering.
+  it(`short connection that advanced the offset leaves the counter unchanged`, () => {
+    const live = new LiveState(makeShared(), {
+      consecutiveShortSseConnections: 2,
+    })
+
+    const transition = live.handleSseConnectionClosed({
+      connectionDuration: 10,
+      wasAborted: false,
+      advancedOffset: true,
+      hadUnflushedMessages: false,
+      minConnectionDuration: 1000,
+      maxShortConnections: 3,
+    })
+
+    expect(transition.state).toBeInstanceOf(LiveState)
+    expect(transition.state.consecutiveShortSseConnections).toBe(2)
+    expect(transition.state.sseFallbackToLongPolling).toBe(false)
+    expect(transition.wasShortConnection).toBe(false)
+    expect(transition.fellBackToLongPolling).toBe(false)
+  })
+
+  // A short body that ended before its up-to-date is a catch-up chunk. A long
+  // poll follows it, so it is not a sign that a proxy is buffering.
+  it(`short connection with unflushed messages leaves the counter unchanged`, () => {
+    const live = new LiveState(makeShared(), {
+      consecutiveShortSseConnections: 2,
+    })
+
+    const transition = live.handleSseConnectionClosed({
+      connectionDuration: 10,
+      wasAborted: false,
+      advancedOffset: false,
+      hadUnflushedMessages: true,
+      minConnectionDuration: 1000,
+      maxShortConnections: 3,
+    })
+
     expect(transition.wasShortConnection).toBe(false)
     expect(transition.fellBackToLongPolling).toBe(false)
   })
@@ -543,6 +590,7 @@ describe(`shape stream state machine`, () => {
       connectionDuration: 100,
       wasAborted: false,
       hadUnflushedMessages: false,
+      advancedOffset: false,
       minConnectionDuration: 1000,
       maxShortConnections: 3,
     })
@@ -1199,6 +1247,7 @@ describe(`scenario builder`, () => {
     const closeInput = {
       connectionDuration: 5000,
       wasAborted: false,
+      advancedOffset: false,
       minConnectionDuration: 1000,
       maxShortConnections: 3,
     }
@@ -1283,6 +1332,7 @@ describe(`tier-2: transition truth table`, () => {
         connectionDuration: 5000,
         wasAborted: false,
         hadUnflushedMessages: false,
+        advancedOffset: false,
         minConnectionDuration: 1000,
         maxShortConnections: 3,
       },

@@ -1753,6 +1753,7 @@ export class ShapeStream<T extends Row<unknown> = Row>
 
     let ignoredStaleResponse = false
     let buffer: Array<Message<T>> = []
+    let receivedMessages = false
     try {
       await fetchEventSource(fetchUrl.toString(), {
         headers: sseHeaders,
@@ -1770,6 +1771,7 @@ export class ShapeStream<T extends Row<unknown> = Row>
         },
         onmessage: (event: EventSourceMessage) => {
           if (event.data) {
+            receivedMessages = true
             // event.data is a single JSON object
             const schema = this.#syncState.schema! // we know that it is not undefined because it is set in onopen when we call this.#onInitialResponse
             const message = this.#messageParser.parse<Message<T>>(
@@ -1826,6 +1828,11 @@ export class ShapeStream<T extends Row<unknown> = Row>
         connectionDuration,
         wasAborted,
         hadUnflushedMessages: buffer.length > 0,
+        // The header alone can move the offset; it counts only with messages.
+        advancedOffset:
+          receivedMessages &&
+          this.#syncState.offset !==
+            fetchUrl.searchParams.get(OFFSET_QUERY_PARAM),
         minConnectionDuration: this.#minSseConnectionDuration,
         maxShortConnections: this.#maxShortSseConnections,
       })

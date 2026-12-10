@@ -374,6 +374,7 @@ export function pickRandomEvent(rng: () => number, now: number): EventSpec {
           connectionDuration: randInt(10000),
           wasAborted: rng() > 0.7,
           hadUnflushedMessages: rng() > 0.7,
+          advancedOffset: rng() > 0.5,
           minConnectionDuration: 1000,
           maxShortConnections: 3,
         },
