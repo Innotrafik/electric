@@ -50,6 +50,11 @@ Durable Streams, website or example code back.
 - Keep wire-protocol changes compatible with `@electric-sql/client` 1.5.x. The consumer pins it.
 - `changesets_release.yml` runs only by hand. The packages still have the upstream npm and Hex
   names, so do not publish them.
+- The monorepo gets the client from a GitHub release asset. Run `client_release.yml` by hand with
+  a version such as `1.5.28-innotrafik.1`. The monorepo then points its pnpm override at the
+  asset URL.
+- Pushes to `main` that change the server publish `ghcr.io/innotrafik/electric/server:canary`
+  and `:sha-<short sha>`. The monorepo pins the image by digest in `.railway/railway.ts`.
 - `.claude/commands/pr-review.md` is for the `claude-code-review.yml` CI workflow. It reads files
   that only that workflow prepares.
 

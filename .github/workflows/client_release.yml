@@ -1,0 +1,80 @@
+name: Release the TypeScript client tarball
+
+# The Innotrafik monorepo installs the fork's @electric-sql/client from a
+# GitHub release asset, with a pnpm override:
+#
+#   "@electric-sql/client": "https://github.com/Innotrafik/electric/releases/download/client-v<version>/electric-sql-client-<version>.tgz"
+#
+# The fork does not publish to npm, because the package keeps its upstream
+# name. Run this workflow by hand. Use a version such as 1.5.28-innotrafik.1.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version, for example 1.5.28-innotrafik.1'
+        required: true
+        type: string
+      ref:
+        description: 'Git ref to build from'
+        required: false
+        default: 'main'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/typescript-client
+    env:
+      VERSION: ${{ inputs.version }}
+      TAG: client-v${{ inputs.version }}
+    steps:
+      - name: Check the version
+        working-directory: .
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-innotrafik\.[0-9]+$ ]]; then
+            echo "The version must look like 1.5.28-innotrafik.1" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.tool-versions'
+          cache: pnpm
+
+      - run: pnpm --filter "@electric-sql/client..." install --frozen-lockfile
+
+      - run: pnpm run typecheck
+
+      - run: pnpm exec vitest run --config vitest.unit.config.ts
+
+      - name: Set the version
+        run: npm pkg set version="$VERSION"
+
+      # prepack runs the build.
+      - name: Pack
+        run: pnpm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$RUNNER_TEMP/electric-sql-client-$VERSION.tgz"
+          test -f "$file"
+          gh release create "$TAG" "$file" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$(git rev-parse HEAD)" \
+            --title "@electric-sql/client $VERSION (Innotrafik fork)" \
+            --notes "Built from $(git rev-parse HEAD). Install it with a pnpm override to the asset URL." \
+            --prerelease
