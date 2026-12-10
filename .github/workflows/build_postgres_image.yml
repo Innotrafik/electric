@@ -1,6 +1,11 @@
 name: Postgres image for CI
 
 on:
+  # Build when this file changes. GitHub registers a workflow for dispatch
+  # only after it has run once, so a new fork needs this trigger.
+  push:
+    paths:
+      - '.github/workflows/build_postgres_image.yml'
   # Run daily at 00:00 UTC. This allows the image to pick up updates from upstream and avoid
   # going stale.
   schedule:
