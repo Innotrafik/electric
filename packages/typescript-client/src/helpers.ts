@@ -91,16 +91,23 @@ export function isOffsetAhead(candidate: Offset, current: Offset): boolean {
   if (candidateParts.length !== 2 || currentParts.length !== 2) return false
   try {
     const candidateLsn = BigInt(candidateParts[0])
-    const candidateOp = BigInt(candidateParts[1])
     const currentLsn = BigInt(currentParts[0])
-    const currentOp = BigInt(currentParts[1])
-    return (
-      candidateLsn > currentLsn ||
-      (candidateLsn === currentLsn && candidateOp > currentOp)
-    )
+    const candidateOp = parseOp(candidateParts[1])
+    const currentOp = parseOp(currentParts[1])
+    if (candidateLsn !== currentLsn) return candidateLsn > currentLsn
+    // `inf` is after every op of the same LSN.
+    if (currentOp === `inf`) return false
+    if (candidateOp === `inf`) return true
+    return candidateOp > currentOp
   } catch {
     return false
   }
+}
+
+// The server writes `${lsn}_inf` for the end of an LSN, for example `0_inf`
+// at the end of the initial snapshot.
+function parseOp(op: string): bigint | `inf` {
+  return op === `inf` ? `inf` : BigInt(op)
 }
 
 function bigintReplacer(_key: string, value: unknown): unknown {

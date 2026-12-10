@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isChangeMessage, isControlMessage, Message } from '../src'
+import { isChangeMessage, isControlMessage, Message, Offset } from '../src'
 import {
   isUpToDateMessage,
   bigintSafeStringify,
@@ -130,6 +130,17 @@ describe(`helpers`, () => {
       expect(isOffsetAhead(`1_0`, `now`)).toBe(true)
       expect(isOffsetAhead(`-1`, `1_285`)).toBe(false)
       expect(isOffsetAhead(`now`, `1_285`)).toBe(false)
+    })
+
+    it(`handles the inf op of the server`, () => {
+      // The server sends 0_inf when a shape has no rows after the initial
+      // snapshot. The Offset type does not include the inf form.
+      const inf = `0_inf` as Offset
+      expect(isOffsetAhead(`5_0`, inf)).toBe(true)
+      expect(isOffsetAhead(inf, `0_12`)).toBe(true)
+      expect(isOffsetAhead(`0_12`, inf)).toBe(false)
+      expect(isOffsetAhead(inf, inf)).toBe(false)
+      expect(isOffsetAhead(inf, `1_0`)).toBe(false)
     })
 
     it(`never moves on malformed offsets`, () => {
