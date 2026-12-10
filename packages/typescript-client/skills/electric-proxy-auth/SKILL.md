@@ -11,9 +11,6 @@ description: >
   WHERE positional params, onError 401 token refresh, and subset security
   (AND semantics). Load when creating proxy routes, adding auth, or
   configuring CORS for Electric.
-type: core
-library: electric
-library_version: '1.5.10'
 requires:
   - electric-shapes
 sources:
@@ -21,6 +18,10 @@ sources:
   - 'electric-sql/electric:examples/proxy-auth/app/shape-proxy/route.ts'
   - 'electric-sql/electric:docs/sync/guides/auth.md'
   - 'electric-sql/electric:docs/sync/guides/security.md'
+metadata:
+  type: core
+  library: electric
+  library_version: '1.5.10'
 ---
 
 This skill builds on electric-shapes. Read it first for ShapeStream configuration.

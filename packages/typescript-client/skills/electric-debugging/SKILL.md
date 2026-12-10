@@ -9,9 +9,6 @@ description: >
   from replication slots (max_slot_wal_keep_size), Vercel CDN cache issues,
   and onError/backoff behavior. Load when shapes are not receiving updates,
   sync is slow, or errors appear in the console.
-type: lifecycle
-library: electric
-library_version: '1.5.10'
 requires:
   - electric-shapes
   - electric-proxy-auth
@@ -20,6 +17,10 @@ sources:
   - 'electric-sql/electric:packages/typescript-client/src/fetch.ts'
   - 'electric-sql/electric:packages/typescript-client/src/error.ts'
   - 'electric-sql/electric:docs/sync/guides/troubleshooting.md'
+metadata:
+  type: lifecycle
+  library: electric
+  library_version: '1.5.10'
 ---
 
 This skill builds on electric-shapes and electric-proxy-auth. Read those first.

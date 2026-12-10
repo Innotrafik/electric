@@ -9,9 +9,6 @@ description: >
   useLiveQuery. Also covers migration from old ElectricSQL (electrify/db
   pattern does not exist), current API patterns (table as query param not
   path, handle not shape_id). Load when building a new feature from scratch.
-type: lifecycle
-library: electric
-library_version: '1.5.10'
 requires:
   - electric-shapes
   - electric-proxy-auth
@@ -19,6 +16,10 @@ requires:
 sources:
   - 'electric-sql/electric:AGENTS.md'
   - 'electric-sql/electric:examples/tanstack-db-web-starter/'
+metadata:
+  type: lifecycle
+  library: electric
+  library_version: '1.5.10'
 ---
 
 This skill builds on electric-shapes, electric-proxy-auth, and electric-schema-shapes. Read those first.

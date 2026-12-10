@@ -8,15 +8,16 @@ description: >
   DATABASE_URL (use direct connection), and ELECTRIC_POOLED_DATABASE_URL
   for pooled queries. Load before deploying Electric to production or when
   diagnosing Postgres permission errors.
-type: security
-library: electric
-library_version: '1.5.10'
 requires:
   - electric-proxy-auth
 sources:
   - 'electric-sql/electric:docs/sync/guides/postgres-permissions.md'
   - 'electric-sql/electric:docs/sync/guides/troubleshooting.md'
   - 'electric-sql/electric:docs/sync/guides/deployment.md'
+metadata:
+  type: security
+  library: electric
+  library_version: '1.5.10'
 ---
 
 This skill builds on electric-proxy-auth. Read it first for proxy security patterns.

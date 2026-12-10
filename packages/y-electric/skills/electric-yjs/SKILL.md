@@ -9,9 +9,6 @@ description: >
   Postgres schema (ydoc_update and ydoc_awareness tables), CORS header
   exposure, and sendErrorRetryHandler. Load when implementing collaborative
   editing with Yjs and Electric.
-type: composition
-library: electric
-library_version: '0.1.36'
 requires:
   - electric-shapes
 sources:
@@ -20,6 +17,10 @@ sources:
   - 'electric-sql/electric:packages/y-electric/src/local-storage-resume-state.ts'
   - 'electric-sql/electric:packages/y-electric/src/utils.ts'
   - 'electric-sql/electric:examples/yjs/'
+metadata:
+  type: composition
+  library: electric
+  library_version: '0.1.36'
 ---
 
 This skill builds on electric-shapes. Read it first for ShapeStream configuration.

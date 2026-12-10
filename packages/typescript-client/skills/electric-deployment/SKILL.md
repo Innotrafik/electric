@@ -9,13 +9,14 @@ description: >
   ELECTRIC_DATABASE_USE_IPV6, Kubernetes readiness probes (200 vs 202),
   replication slot cleanup, and Postgres v14+ requirements. Load when
   deploying Electric or configuring Postgres for logical replication.
-type: lifecycle
-library: electric
-library_version: '1.5.10'
 sources:
   - 'electric-sql/electric:docs/sync/guides/deployment.md'
   - 'electric-sql/electric:packages/sync-service/dev/postgres.conf'
   - 'electric-sql/electric:packages/sync-service/CHANGELOG.md'
+metadata:
+  type: lifecycle
+  library: electric
+  library_version: '1.5.10'
 ---
 
 # Electric — Deployment
