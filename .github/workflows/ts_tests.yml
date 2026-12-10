@@ -118,23 +118,6 @@ jobs:
       - name: Run tests with coverage
         run: pnpm run coverage --run
 
-      - name: Upload coverage reports to CodeCov
-        uses: codecov/codecov-action@ad3126e916f78f00edff4ed0317cf185271ccc2d
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          flags: typescript,unit-tests,${{ matrix.package_dir }}
-
-      - name: Upload test results to CodeCov
-        uses: codecov/test-results-action@f2dba722c67b86c6caa034178c6e4d35335f6706
-        if: ${{ !cancelled() }}
-        env:
-          DUMMY_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}-dummy
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: true
-          flags: typescript,unit-tests,${{ matrix.package_dir }}
-          files: ./junit/test-report.junit.xml
-
   build_and_test_packages_without_shared_sync_service:
     name: 'Test ${{ matrix.package_dir }}'
     needs: [detect_affected_workspaces]
@@ -166,20 +149,3 @@ jobs:
 
       - name: Run tests with coverage
         run: pnpm run coverage --run
-
-      - name: Upload coverage reports to CodeCov
-        uses: codecov/codecov-action@ad3126e916f78f00edff4ed0317cf185271ccc2d
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          flags: typescript,unit-tests,${{ matrix.package_dir }}
-
-      - name: Upload test results to CodeCov
-        uses: codecov/test-results-action@f2dba722c67b86c6caa034178c6e4d35335f6706
-        if: ${{ !cancelled() }}
-        env:
-          DUMMY_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}-dummy
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: true
-          flags: typescript,unit-tests,${{ matrix.package_dir }}
-          files: ./junit/test-report.junit.xml
