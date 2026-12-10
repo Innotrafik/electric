@@ -64,10 +64,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}
 
-  publish-to-dockerhub:
+  publish-image:
     needs: changesets
     if: ${{ needs.changesets.outputs.published == 'true' && needs.changesets.outputs.sync_service_release_tag  != '' }}
-    uses: ./.github/workflows/sync_service_dockerhub_image.yml
-    secrets: inherit
+    uses: ./.github/workflows/sync_service_image.yml
+    permissions:
+      contents: read
+      packages: write
     with:
       git_ref: ${{ needs.changesets.outputs.sync_service_release_tag }}

@@ -1,10 +1,15 @@
-name: Publish Electric images to Docker Hub
+name: Publish Electric images to GHCR
 
 # If you decide to modify the list of triggers for this action, don't forget to also update the
 # conditional logic in the derive_build_vars job below.
 on:
   push:
     branches: ['main']
+    paths:
+      - 'packages/sync-service/**'
+      - 'packages/electric-telemetry/**'
+      - '.github/workflows/sync_service_image.yml'
+      - '.github/workflows/docker_multiarch_image.yml'
   release:
     types: [released]
   # Allows the workflow to be called by the Changesets workflow
@@ -15,7 +20,7 @@ on:
         required: true
         type: string
       docker_tag:
-        description: 'Optional Docker Hub tag override (derived from git_ref if omitted)'
+        description: 'Optional image tag override (derived from git_ref if omitted)'
         required: false
         type: string
   # Allows the workflow to be triggered manually from the UI
@@ -26,13 +31,18 @@ on:
         required: true
         type: string
       docker_tag:
-        description: 'Optional Docker Hub tag override (derived from git_ref if omitted)'
+        description: 'Optional image tag override (derived from git_ref if omitted)'
         required: false
         type: string
 
+# The fork publishes to its own GHCR package. The prod image of the monorepo is pinned by
+# digest in its .railway/railway.ts.
 env:
-  DOCKERHUB_REPO: electricsql/electric
-  DOCKERHUB_CANARY_REPO: electricsql/electric-canary
+  IMAGE_REPO: ghcr.io/innotrafik/electric/server
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   derive_build_vars:
@@ -118,17 +128,16 @@ jobs:
           if [ "$BUILD_MODE" = "release" ]; then
             image_tags=$(
               printf '%s\n%s\n' \
-                "${DOCKERHUB_REPO}:latest" \
-                "${DOCKERHUB_REPO}:${electric_version}"
+                "${IMAGE_REPO}:latest" \
+                "${IMAGE_REPO}:${electric_version}"
             )
           elif [ "$BUILD_MODE" = "custom" ]; then
-            image_tags="${DOCKERHUB_REPO}:${docker_tag}"
+            image_tags="${IMAGE_REPO}:${docker_tag}"
           else
             image_tags=$(
-              printf '%s\n%s\n%s\n' \
-                "${DOCKERHUB_REPO}:canary" \
-                "${DOCKERHUB_CANARY_REPO}:latest" \
-                "${DOCKERHUB_CANARY_REPO}:${short_commit_sha}"
+              printf '%s\n%s\n' \
+                "${IMAGE_REPO}:canary" \
+                "${IMAGE_REPO}:sha-${short_commit_sha}"
             )
           fi
 
@@ -147,12 +156,12 @@ jobs:
   build_and_publish_image:
     needs: [derive_build_vars]
     uses: ./.github/workflows/docker_multiarch_image.yml
-    secrets: inherit
     with:
       # Build the exact commit that ELECTRIC_VERSION and the revision label were derived from.
       # Passing the ref name instead would let a moving branch be re-resolved to a newer commit.
       git_ref: ${{ needs.derive_build_vars.outputs.commit_sha }}
-      image_repo: electricsql/electric
+      image_repo: ghcr.io/innotrafik/electric/server
+      registry: ghcr.io
       context: packages/sync-service
       file: packages/sync-service/Dockerfile
       build_contexts: |
