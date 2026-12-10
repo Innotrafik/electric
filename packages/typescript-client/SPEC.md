@@ -268,9 +268,27 @@ responses cannot overwrite it.
 
 - SSE up-to-date messages update offset via `upToDateOffset`
 - Non-SSE up-to-date messages preserve existing offset
+- SSE responses do not take the `electric-offset` header when they open.
+  LiveState holds it and applies it with the body's next up-to-date, before
+  that up-to-date's own offset, which still takes precedence. The client applies
+  an SSE body's messages only when an up-to-date arrives, while the header is
+  the end of the chunk the body is about to send, so taking it at open would
+  skip that chunk whenever the body ends first.
+- An SSE body that ends (cleanly, with an error, or aborted) with messages no
+  up-to-date has flushed drops them, and LiveState then long polls from the
+  same offset until the next up-to-date. A body that ends cleanly before its
+  up-to-date may be a complete catch-up chunk, so asking again over SSE could
+  return the same chunk forever; a long poll reads its whole body before taking
+  the header, so it moves past each chunk.
 
 **Enforcement**: Dedicated tests (`SSE up-to-date message updates offset`,
-`non-SSE up-to-date message preserves existing offset`).
+`non-SSE up-to-date message preserves existing offset`,
+`SSE response keeps the offset until an up-to-date`,
+`SSE up-to-date without an offset takes the response's header`,
+`SSE up-to-date offset still overrides the response's header`,
+`long polls after an SSE body ends with unflushed messages, until an up-to-date`,
+and `SSE body that ends cleanly / breaks before its up-to-date` in
+`stream.test.ts`).
 
 ### C7: Stale response always enters stale-retry
 
@@ -283,10 +301,13 @@ The `currentFields` (including any valid local handle) are preserved in the new
 
 ### C8: SSE state is private to LiveState
 
-`sseFallbackToLongPolling` and `consecutiveShortSseConnections` are private fields
-on `LiveState`, not carried in `SharedStateFields`. LiveState preserves SSE state
-through its own self-transitions (`handleResponseMetadata`, `onUpToDate`,
-`handleSseConnectionClosed`, `withHandle`) via a private `sseState` accessor.
+`sseFallbackToLongPolling`, `consecutiveShortSseConnections` and the C6
+pending SSE header and long-poll-until-up-to-date flag are private fields on `LiveState`, not carried in
+`SharedStateFields`. LiveState preserves SSE state through its own
+self-transitions (`handleResponseMetadata`, `onUpToDate`,
+`handleSseConnectionClosed`, `withHandle`) via a private `sseState` accessor,
+except that `onUpToDate` clears the pending header and the long-poll flag, and
+`handleResponseMetadata` replaces the pending header with the new response's.
 Other states don't carry SSE state — when transitioning from a non-Live state
 back to Live, SSE state resets to defaults.
 
@@ -311,6 +332,30 @@ sends `live=true` from LiveState, and ReplayingState is only entered from a
 fetching state — so against a conforming server the first up-to-date a replaying
 stream sees never carries a cursor and suppression does not fire. The dedicated
 test drives the branch with a synthetic cursor header on a non-live response.
+
+### C10: An SSE response that moved the offset is not a short connection
+
+`LiveState.handleSseConnectionClosed` counts a non-aborted SSE response that
+ended within `minConnectionDuration` as a short connection unless its body
+delivered messages and the stream's offset after the response differs from the
+offset the request was made at. The offset header alone does not exempt a
+response. Three short connections in a row fall back to long polling. The server
+answers a live SSE request that is behind the log end with the catch-up and then
+closes it, so a burst of writes ends several SSE responses in a row within
+milliseconds; each one delivered messages and moved the offset, so no proxy
+buffered it. Such a response neither increments nor resets the counter, and it
+is not followed by the short-connection backoff. A response that carried
+messages but left the offset where it was (a replay of the same operations)
+still counts, so a loop at one offset still backs off and falls back. A
+response whose body ended with messages that no up-to-date flushed does not
+count either: C6 keeps the offset where the request started, and a long poll
+follows it, so the next SSE request does not repeat it.
+
+**Enforcement**: Dedicated tests (`short connection that advanced the offset leaves the counter unchanged`,
+`short connection with unflushed messages leaves the counter unchanged`,
+`keeps using SSE when the server closes catch-up responses that carried messages`,
+`falls back to long polling when short SSE responses carry messages but leave the offset where it was`,
+`falls back to long polling after three short SSE responses without messages`).
 
 ## Shape notification semantics
 
@@ -389,6 +434,7 @@ observing an intermediate empty-rows notification. The
 | C7         | -     | yes         | yes            |
 | C8         | -     | -           | yes            |
 | C9         | -     | -           | yes            |
+| C10        | -     | -           | yes            |
 
 ### Code -> Doc: Is each test derived from the spec?
 
@@ -400,7 +446,7 @@ observing an intermediate empty-rows notification. The
 | Fuzz testing                   | I0-I12 (all invariants)     |
 | Mutation testing               | I0-I12 (robustness)         |
 | shouldUseSse guard tests       | LiveState SSE behavior      |
-| SSE connection closed tests    | LiveState SSE fallback      |
+| SSE connection closed tests    | LiveState SSE fallback, C10 |
 | applyUrlParams tests           | URL construction            |
 | Schema adoption tests          | C4                          |
 | 204/200 lastSyncedAt tests     | C5                          |
@@ -465,9 +511,11 @@ Six sites in `client.ts` recurse or loop to issue a new fetch:
 | `#expiredShapeRecoveryKey`    | Self-healing (L3 extension)                  | Records shape key after first self-healing attempt. Second exhaustion on same key skips self-healing → FetchError(502). Cleared on up-to-date.                                                                                                                                                                                                                                                                                                        |
 | `#maxSnapshotRetries`         | Snapshot 409 path (L6)                       | Counts consecutive snapshot 409s. Unconditional cache buster on every retry. Throws FetchError(502) after 5. Runtime-enforced by `Shape #fetchSnapshotWithRetry 409 loop PBT` in `test/pbt-micro.test.ts`.                                                                                                                                                                                                                                            |
 | `#maxConsecutiveErrorRetries` | `#start` onError retry (L5)                  | Counts consecutive error retries. Before each retry, waits with abort-aware full-jitter exponential backoff using `backoffOptions` (`initialDelay`, `multiplier`, `maxDelay`). Sends error to subscribers and tears down after 50. Reset on successful message batch or accepted 204.                                                                                                                                                                 |
-| Request watchdog              | Live long-poll and refresh catch-up requests | Aborts with `live-request-timeout` and marks the request for restart after `liveRequestTimeoutMs` (default 45s; positive finite number or `false` to disable), then rejects independently of platform fetch abort behavior so runtimes with stuck fetch promises cannot block the request loop forever. Applies to non-live refresh catch-up requests because mobile runtimes can also wedge after the wake abort has already sent catch-up requests. |
+| Request watchdog              | Long-poll, SSE and refresh catch-up requests | Aborts with `live-request-timeout` and marks the request for restart after `liveRequestTimeoutMs` (default 45s; positive finite number or `false` to disable), then rejects independently of platform fetch abort behavior so runtimes with stuck fetch promises cannot block the request loop forever. Applies to non-live refresh catch-up requests because mobile runtimes can also wedge after the wake abort has already sent catch-up requests. |
 | Pause lock                    | `#requestShape` entry                        | Returns immediately if paused. Prevents fetches during snapshots and hidden/background runtime states. Browser `document.visibilitychange` is used when available; React Native AppState is wired through the React Native package export when Metro/Expo resolves the `react-native` condition; other runtimes can pass `runtimeVisibility` to pause while hidden/backgrounded and resume with a non-live catch-up request after foregrounding.      |
 | Up-to-date exit               | `#requestShape` entry                        | Returns if `!subscribe` and `isUpToDate`. Breaks loop for one-shot syncs.                                                                                                                                                                                                                                                                                                                                                                             |
+
+The request watchdog times an SSE request from its start and re-arms when the headers arrive and on every body chunk, including the server's keep-alive comments, so only a request that receives nothing for the whole timeout (a half-open connection) restarts.
 
 ### Coverage gaps
 

@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@microsoft/fetch-event-source':
-    hash: 46f4e76dd960e002a542732bb4323817a24fce1673cb71e2f458fe09776fa188
+    hash: d12e26c91542de0d9a31b23311c81898a71176f305ce663424a52c7330871d0e
     path: patches/@microsoft__fetch-event-source.patch
 
 importers:
@@ -192,7 +192,7 @@ importers:
     dependencies:
       '@microsoft/fetch-event-source':
         specifier: ^2.0.1
-        version: 2.0.1(patch_hash=46f4e76dd960e002a542732bb4323817a24fce1673cb71e2f458fe09776fa188)
+        version: 2.0.1(patch_hash=d12e26c91542de0d9a31b23311c81898a71176f305ce663424a52c7330871d0e)
     devDependencies:
       '@tanstack/intent':
         specifier: ^0.0.9
@@ -4372,7 +4372,7 @@ snapshots:
       globby: 11.1.0
       read-yaml-file: 1.1.0
 
-  '@microsoft/fetch-event-source@2.0.1(patch_hash=46f4e76dd960e002a542732bb4323817a24fce1673cb71e2f458fe09776fa188)': {}
+  '@microsoft/fetch-event-source@2.0.1(patch_hash=d12e26c91542de0d9a31b23311c81898a71176f305ce663424a52c7330871d0e)': {}
 
   '@noble/hashes@2.0.1':
     optional: true
