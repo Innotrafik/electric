@@ -4,12 +4,6 @@
 **/.playwright-mcp/
 **/dist/**
 /packages/sync-service/state/
-/website/.netlify
-/website/.vitepress/cache
-/website/.vitepress/dist
-/website/.vitepress/dist-markdown
-/website/public/openapi.html
-/packages/agents/docs
 build
 caching/nginx_cache
 file.jsonl
@@ -31,8 +25,6 @@ sst-*.log
 **/pbt-soak-logs
 response.tmp
 .claude
-!website/.claude/commands
-!website/.claude/skills
 _artifacts
 **/logs/*
 **/.env

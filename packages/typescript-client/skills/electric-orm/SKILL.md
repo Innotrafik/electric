@@ -6,15 +6,16 @@ description: >
   and Prisma $queryRaw, running migrations that preserve REPLICA IDENTITY
   FULL, and schema management patterns compatible with Electric shapes.
   Load when using Drizzle or Prisma alongside Electric for writes.
-type: composition
-library: electric
-library_version: '1.5.10'
 requires:
   - electric-shapes
   - electric-schema-shapes
 sources:
   - 'electric-sql/electric:AGENTS.md'
-  - 'electric-sql/electric:website/docs/guides/troubleshooting.md'
+  - 'electric-sql/electric:docs/sync/guides/troubleshooting.md'
+metadata:
+  type: composition
+  library: electric
+  library_version: '1.5.10'
 ---
 
 This skill builds on electric-shapes and electric-schema-shapes. Read those first.
@@ -179,7 +180,7 @@ await db.execute(sql`ALTER TABLE todos REPLICA IDENTITY FULL`)
 
 Some migration tools reset table properties. Always ensure `REPLICA IDENTITY FULL` is set after table recreation. Without it, Electric cannot stream updates and deletes correctly.
 
-Source: `website/docs/guides/troubleshooting.md:373`
+Source: `docs/sync/guides/troubleshooting.md:373`
 
 See also: electric-new-feature/SKILL.md — Full write-path journey including txid handshake.
 See also: electric-schema-shapes/SKILL.md — Schema design affects both shapes and ORM queries.

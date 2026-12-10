@@ -13,4 +13,11 @@ fi
 
 LUX="$LUX_BIN --multiplier=${TIMEOUT_MULTIPLIER:-1000}"
 
+# On macOS, /bin/sh is bash with readline line editing. Readline wraps long
+# echoed commands at the terminal width, so the `??$command` matches in
+# wait-for fail. Use dash, as /bin/sh is on Linux CI.
+if [[ "$(uname -s)" == "Darwin" && -x /bin/dash ]]; then
+  LUX="$LUX --shell_cmd=/bin/dash"
+fi
+
 $LUX ${@:-tests/*.lux}

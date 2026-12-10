@@ -1,229 +1,114 @@
-<p align="center">
-  <a href="https://electric-sql.com" target="_blank">
-    <picture>
-      <source media="(prefers-color-scheme: dark)"
-          srcset="https://raw.githubusercontent.com/electric-sql/meta/main/identity/ElectricSQL-logo-next.svg"
-      />
-      <source media="(prefers-color-scheme: light)"
-          srcset="https://raw.githubusercontent.com/electric-sql/meta/main/identity/ElectricSQL-logo-black.svg"
-      />
-      <img alt="ElectricSQL logo"
-          src="https://raw.githubusercontent.com/electric-sql/meta/main/identity/ElectricSQL-logo-black.svg"
-      />
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/electric-sql/electric/actions"><img src="https://github.com/electric-sql/electric/actions/workflows/elixir_tests.yml/badge.svg"></a>
-  <a href="https://github.com/electric-sql/electric/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-green" alt="License - Apache 2.0"></a>
-  <a href="https://electric-sql.com/blog/2025/03/17/electricsql-1.0-released"><img src="https://img.shields.io/badge/status-1.0-green" alt="Status - Beta"></a>
-  <a href="https://discord.electric-sql.com"><img src="https://img.shields.io/discord/933657521581858818?color=5969EA&label=discord" alt="Chat - Discord"></a>
-  <a href="https://x.com/ElectricSQL" target="_blank"><img src="https://img.shields.io/twitter/follow/ElectricSQL.svg?style=social&label=Follow @ElectricSQL"></a>
-</p>
-
-# Electric <!-- omit in toc -->
+# Electric (Innotrafik fork)
 
 Real-time sync for Postgres.
 
-**Table of Contents:**
+This repository is a fork of [electric-sql/electric](https://github.com/electric-sql/electric)
+(now `neondatabase/electric`). Innotrafik maintains it for its own use of the sync service and
+the TypeScript client. The fork contains only the open source sync engine and its clients. It
+does not contain Electric Cloud, Electric Agents, Durable Streams, the website or the examples.
 
-- [Quick links](#quick-links)
-- [What is Electric?](#what-is-electric)
-- [Getting Started](#getting-started)
-- [HTTP API Docs](#http-api-docs)
-- [Phoenix LiveDashboard](#phoenix-livedashboard)
-- [Developing Electric](#developing-electric)
-  - [Mac setup](#mac-setup)
-- [Contributing](#contributing)
-- [Support](#support)
-
-## Quick links
-
-- [Quickstart](https://electric-sql.com/docs/quickstart)
-- [Website](https://electric-sql.com)
-- [About](https://electric-sql.com/about)
-- [Docs](https://electric-sql.com/docs)
-- [Demos](https://electric-sql.com/demos) (also see the [`./examples` folder](./examples))
+We give no support promises. Issues and pull requests are welcome, but we review them only as
+far as they fit our use.
 
 ## What is Electric?
 
-Sync is the magic ingredient behind fast, modern software. From apps like Figma and Linear to AI agents running on live local data.
+Electric is a read-path sync engine for Postgres. It reads the logical replication stream of
+Postgres and serves filtered subsets of tables ("shapes") to clients over an
+[HTTP API](./docs/sync/api/http.md). Writes go through your own API to Postgres. Electric then
+streams the changes back to the clients.
 
-Electric is a Postgres sync engine. It solves the hard problems of sync for you, including partial replication, fan-out, and data delivery. So you can build awesome software, without rolling your own sync.
+## Packages
 
-Specifically, Electric is a read-path sync engine for Postgres. It syncs data out of Postgres into ... anything you like. The core sync protocol is based on a low-level [HTTP API](https://electric-sql.com/docs/api/http). This integrates with CDNs for highly-scalable data delivery.
+| Package                                                        | Name                         | What it is                                         |
+| -------------------------------------------------------------- | ---------------------------- | -------------------------------------------------- |
+| [`packages/sync-service`](./packages/sync-service)             | `@core/sync-service`         | The sync engine (Elixir). Ships as a Docker image. |
+| [`packages/electric-telemetry`](./packages/electric-telemetry) | `@core/electric-telemetry`   | Telemetry library that the sync engine uses.       |
+| [`packages/typescript-client`](./packages/typescript-client)   | `@electric-sql/client`       | The TypeScript client (`ShapeStream`, `Shape`).    |
+| [`packages/react-hooks`](./packages/react-hooks)               | `@electric-sql/react`        | React hooks (`useShape`).                          |
+| [`packages/experimental`](./packages/experimental)             | `@electric-sql/experimental` | Experimental client helpers.                       |
+| [`packages/y-electric`](./packages/y-electric)                 | `@electric-sql/y-electric`   | Yjs provider.                                      |
+| [`packages/elixir-client`](./packages/elixir-client)           | `electric_client` (Hex)      | The Elixir client. The sync engine tests use it.   |
 
-Partial replication is managed using [Shapes](https://electric-sql.com/docs/guides/shapes). Sync can be consumed directly or via [client libraries](https://electric-sql.com/docs/api/clients/typescript) and [framework integrations](https://electric-sql.com/docs/api/integrations/react).
+The packages still use the upstream npm and Hex names. We do not publish them from this fork yet.
 
-## Getting Started
+## Documentation
 
-See the [Quickstart guide](https://electric-sql.com/docs/quickstart) to get up and running. In short, you need to:
+The documentation of the sync engine and the clients is in [`docs/sync`](./docs/sync):
 
-1. have a Postgres database with logical replication enabled; and then to
-2. run Electric in front of it, connected via `DATABASE_URL`
+- [Installation](./docs/sync/guides/installation.md) and [deployment](./docs/sync/guides/deployment.md)
+- [Shapes](./docs/sync/guides/shapes.md), [auth](./docs/sync/guides/auth.md) and [security](./docs/sync/guides/security.md)
+- [Troubleshooting](./docs/sync/guides/troubleshooting.md)
+- [HTTP API](./docs/sync/api/http.md) and the [OpenAPI spec](./docs/sync/api/electric-api.yaml)
+- [Configuration](./docs/sync/api/config.md)
+- [TypeScript client](./docs/sync/api/clients/typescript.md) and [Elixir client](./docs/sync/api/clients/elixir.md)
 
-For example, using [Docker Compose](https://docs.docker.com/compose/) from the root of this repo:
+The pages come from the upstream VitePress site. Some of them still contain VitePress markup
+and links to pages that this fork does not have.
+
+## Run Electric locally
+
+Use the [`docker-compose.yaml`](./docs/sync/docker-compose.yaml) in `docs/sync`:
 
 ```sh
-docker compose -f .support/docker-compose.yml up
-```
-
-You can then use the [HTTP API](https://electric-sql.com/docs/api/http) to sync data from your Postgres. For example, to start syncing the whole `foo` table:
-
-```sh
+docker compose -f docs/sync/docker-compose.yaml up
 curl -i 'http://localhost:3000/v1/shape?table=foo&offset=-1'
 ```
 
-Or use one of the clients or integrations, such as the [`useShape`](https://electric-sql.com/docs/api/integrations/react) React hook:
+## Development
 
-```jsx
-import { useShape } from '@electric-sql/react'
-
-function Component() {
-  const { data } = useShape({
-    url: `http://localhost:3000/v1/shape`,
-    params: {
-      table: `foo`,
-      where: `title LIKE 'foo%'`,
-    },
-  })
-
-  return JSON.stringify(data)
-}
-```
-
-Again, see the [Quickstart](https://electric-sql.com/docs/quickstart) and the [Docs](https://electric-sql.com) for more details.
-
-## HTTP API Docs
-
-The HTTP API is defined in an [OpenAPI spec](https://swagger.io/specification/) in [website/electric-api.yaml](./website/electric-api.yaml).
-
-## Phoenix LiveDashboard
-
-Electric includes an optional [Phoenix LiveDashboard](https://github.com/phoenixframework/phoenix_live_dashboard) for real-time monitoring of the running system (VM metrics, process info, ETS tables, etc.).
-
-To enable it, set the `ELECTRIC_LIVE_DASHBOARD_PORT` environment variable:
+The tool versions are in [`.tool-versions`](./.tool-versions). Install them with
+[mise](https://mise.jdx.dev) or asdf:
 
 ```sh
-ELECTRIC_LIVE_DASHBOARD_PORT=4000
-```
-
-The dashboard will be available at `http://localhost:4000` (or whichever port you choose). When the variable is not set, the dashboard is not started.
-
-> **WARNING: The LiveDashboard endpoint is completely unauthenticated.** Anyone with network access to the port can view internal system state. In production, you **must** restrict access to this port using firewall rules, network policies, or similar controls. Do not expose it to the public internet.
-
-## Developing Electric
-
-We use [asdf](https://asdf-vm.com/) to install Elixir, Erlang, and Node.js. Versions are defined in [.tool-versions](.tool-versions).
-
-### Mac setup
-
-```sh
-brew install asdf
-asdf plugin add nodejs
-asdf plugin add pnpm
-asdf plugin add elixir
-asdf plugin add erlang
-asdf install
-```
-
-You'll probably need to fiddle with your bash/zsh/etc rc file to load the right tool into your environment.
-
-### Running Tests
-
-Electric has comprehensive test suites for both Elixir and TypeScript components.
-
-#### Prerequisites
-
-Install dependencies (if not already done):
-
-```sh
-asdf install
+mise install
 pnpm install
 ```
 
-Then start the test Postgres database:
+Start the dev Postgres (port 54321) and run the sync engine tests:
 
 ```sh
 cd packages/sync-service
+mix deps.get
 mix start_dev
-```
-
-This starts a Docker Compose setup with Postgres configured for logical replication on port 54321.
-
-To stop the database:
-
-```sh
-mix stop_dev
-```
-
-#### Elixir Tests
-
-**Sync Service:**
-
-```sh
-cd packages/sync-service
 mix test
 ```
 
-For coverage reports:
+The TypeScript integration tests need a running sync engine on port 3000:
 
 ```sh
-mix coveralls.html
-```
-
-**Elixir Client:**
-
-```sh
-cd packages/elixir-client
-mix test
-```
-
-#### TypeScript Tests
-
-TypeScript tests require both the database and a running sync service.
-
-In a separate terminal, start the sync service:
-
-```sh
+# Terminal 1
 cd packages/sync-service
-iex -S mix
+set -a; source .env.dev; set +a
+mix run --no-halt
+
+# Terminal 2
+cd packages/typescript-client
+pnpm exec vitest run
 ```
 
-Then run the tests:
-
-**Individual Package:**
+The full-stack integration tests use [Lux](https://github.com/hawk/lux). Prepare them once,
+then run them:
 
 ```sh
-cd packages/typescript-client  # or any other TS package
-pnpm test
+(cd packages/sync-service && MIX_TARGET=application mix deps.get)
+cd integration-tests
+make lux
+./run.sh
 ```
 
-**All TypeScript Packages:**
-
-From the root directory:
+On macOS, a GNU `ar` on `PATH` (for example from Homebrew binutils) breaks the build of the
+`pg_query_ex` dependency. Build it with the Apple tools:
 
 ```sh
-pnpm -r test
+AR=/usr/bin/ar RANLIB=/usr/bin/ranlib mix deps.compile pg_query_ex --force
 ```
 
-For coverage:
+### Phoenix LiveDashboard
 
-```sh
-pnpm coverage
-```
+Set `ELECTRIC_LIVE_DASHBOARD_PORT` to start a LiveDashboard for the running system. The
+dashboard has no authentication. Do not expose its port outside a private network.
 
-## Contributing
+## License
 
-See the:
-
-- [Guide to Contributing](https://github.com/electric-sql/electric/blob/main/CONTRIBUTING.md)
-- [Contributor License Agreement](https://github.com/electric-sql/electric/blob/main/CLA.md)
-- [Community Guidelines](https://github.com/electric-sql/electric/blob/main/CODE_OF_CONDUCT.md)
-
-## Support
-
-We have an [open community Discord](https://discord.electric-sql.com). Come and say hello and let us know if you have any questions or need any help getting things running.
-
-It's also super helpful if you leave the project a star here at the [top of the page☝️](#start-of-content)
+Apache License 2.0. See [LICENSE](./LICENSE). "Electric" and "ElectricSQL" are names of the
+upstream project. This fork is not an official ElectricSQL distribution.

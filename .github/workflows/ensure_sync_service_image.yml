@@ -13,7 +13,7 @@ on:
 
 jobs:
   build_image:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
 
     # Make sure that all workflows calling this with the same tag will queue here.
     # Only the first workflow to reach this point will trigger a new image build, the other
@@ -35,7 +35,7 @@ jobs:
       - name: Set image ref
         id: vars
         run: |
-          echo "IMAGE=ghcr.io/${{ github.repository }}/sync-service" >> $GITHUB_ENV
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/sync-service" >> $GITHUB_ENV
           echo "TAG=${{ inputs.tag }}" >> $GITHUB_ENV
 
       - name: Login to GHCR (private)
@@ -61,11 +61,11 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
-      - uses: useblacksmith/setup-docker-builder@v1
+      - uses: docker/setup-buildx-action@v3
 
       - name: Build and push if missing
         if: steps.exists.outputs.exists != 'true'
-        uses: useblacksmith/build-push-action@v2
+        uses: docker/build-push-action@v6
         with:
           context: packages/sync-service
           build-contexts: |

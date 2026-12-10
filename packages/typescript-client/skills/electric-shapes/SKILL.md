@@ -8,16 +8,17 @@ description: >
   options, log modes (full, changes_only), requestSnapshot, fetchSnapshot,
   subscribe/unsubscribe, and Shape materialized view. Load when setting up
   sync, configuring shapes, parsing types, or handling sync errors.
-type: core
-library: electric
-library_version: '1.5.10'
 sources:
   - 'electric-sql/electric:packages/typescript-client/src/client.ts'
   - 'electric-sql/electric:packages/typescript-client/src/shape.ts'
   - 'electric-sql/electric:packages/typescript-client/src/types.ts'
   - 'electric-sql/electric:packages/typescript-client/src/parser.ts'
   - 'electric-sql/electric:packages/typescript-client/src/column-mapper.ts'
-  - 'electric-sql/electric:website/docs/guides/shapes.md'
+  - 'electric-sql/electric:docs/sync/guides/shapes.md'
+metadata:
+  type: core
+  library: electric
+  library_version: '1.5.10'
 ---
 
 # Electric — Shape Streaming
@@ -182,7 +183,7 @@ const stream = new ShapeStream({
 
 Server returns 400 error. The `columns` list must always include the primary key column(s).
 
-Source: `website/docs/guides/shapes.md`
+Source: `docs/sync/guides/shapes.md`
 
 ### HIGH Setting offset without handle for resumption
 

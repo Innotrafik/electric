@@ -8,14 +8,15 @@ description: >
   old_value), enum casting in WHERE clauses, and txid handshake setup with
   pg_current_xact_id() for optimistic writes. Load when designing database
   tables for use with Electric shapes.
-type: core
-library: electric
-library_version: '1.5.10'
 requires:
   - electric-shapes
 sources:
   - 'electric-sql/electric:AGENTS.md'
-  - 'electric-sql/electric:website/docs/guides/shapes.md'
+  - 'electric-sql/electric:docs/sync/guides/shapes.md'
+metadata:
+  type: core
+  library: electric
+  library_version: '1.5.10'
 ---
 
 This skill builds on electric-shapes. Read it first for ShapeStream configuration.

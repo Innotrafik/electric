@@ -8,15 +8,16 @@ description: >
   DATABASE_URL (use direct connection), and ELECTRIC_POOLED_DATABASE_URL
   for pooled queries. Load before deploying Electric to production or when
   diagnosing Postgres permission errors.
-type: security
-library: electric
-library_version: '1.5.10'
 requires:
   - electric-proxy-auth
 sources:
-  - 'electric-sql/electric:website/docs/guides/postgres-permissions.md'
-  - 'electric-sql/electric:website/docs/guides/troubleshooting.md'
-  - 'electric-sql/electric:website/docs/guides/deployment.md'
+  - 'electric-sql/electric:docs/sync/guides/postgres-permissions.md'
+  - 'electric-sql/electric:docs/sync/guides/troubleshooting.md'
+  - 'electric-sql/electric:docs/sync/guides/deployment.md'
+metadata:
+  type: security
+  library: electric
+  library_version: '1.5.10'
 ---
 
 This skill builds on electric-proxy-auth. Read it first for proxy security patterns.
@@ -135,7 +136,7 @@ ELECTRIC_POOLED_DATABASE_URL=postgres://user:pass@pooler.example.com:6432/mydb
 
 Connection poolers (except PgBouncer 1.23+) do not support logical replication. Electric must connect directly to Postgres for its replication slot.
 
-Source: `website/docs/guides/deployment.md:91`
+Source: `docs/sync/guides/deployment.md:91`
 
 ### HIGH Missing REPLICA IDENTITY FULL on tables
 
@@ -155,7 +156,7 @@ ALTER TABLE todos REPLICA IDENTITY FULL;
 
 Without `REPLICA IDENTITY FULL`, Electric cannot stream the full row on updates and deletes. Updates may be missing non-PK columns.
 
-Source: `website/docs/guides/troubleshooting.md:373`
+Source: `docs/sync/guides/troubleshooting.md:373`
 
 ### HIGH Electric user without REPLICATION role
 
@@ -174,7 +175,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO electric_user;
 
 Electric uses logical replication and requires the `REPLICATION` role on the database user.
 
-Source: `website/docs/guides/postgres-permissions.md`
+Source: `docs/sync/guides/postgres-permissions.md`
 
 ## Pre-Deploy Summary
 
