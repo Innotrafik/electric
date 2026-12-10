@@ -26,7 +26,7 @@ jobs:
       DATABASE_URL: 'postgresql://postgres:password@127.0.0.1:54323/postgres?sslmode=disable'
     services:
       postgres:
-        image: 'ghcr.io/${{ github.repository }}/postgres:17-alpine-logical'
+        image: 'ghcr.io/innotrafik/electric/postgres:17-alpine-logical'
         credentials:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}

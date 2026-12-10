@@ -35,7 +35,7 @@ jobs:
       - name: Set image ref
         id: vars
         run: |
-          echo "IMAGE=ghcr.io/${{ github.repository }}/sync-service" >> $GITHUB_ENV
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/sync-service" >> $GITHUB_ENV
           echo "TAG=${{ inputs.tag }}" >> $GITHUB_ENV
 
       - name: Login to GHCR (private)

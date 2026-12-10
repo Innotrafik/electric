@@ -30,7 +30,7 @@ jobs:
       - name: Set image ref
         id: vars
         run: |
-          echo "IMAGE=ghcr.io/${{ github.repository }}/postgres" >> $GITHUB_ENV
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/postgres" >> $GITHUB_ENV
 
       - name: Login to GHCR (private)
         uses: docker/login-action@v3

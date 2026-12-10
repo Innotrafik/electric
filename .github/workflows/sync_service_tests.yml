@@ -34,7 +34,7 @@ jobs:
       POSTGRES_VERSION: '${{ matrix.postgres_version }}0000'
     services:
       postgres:
-        image: 'ghcr.io/${{ github.repository }}/postgres:${{ matrix.postgres_version }}-alpine-logical'
+        image: 'ghcr.io/innotrafik/electric/postgres:${{ matrix.postgres_version }}-alpine-logical'
         credentials:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
@@ -128,7 +128,7 @@ jobs:
       SKIP_REPATCH_PREWARM: 'true'
     services:
       postgres:
-        image: 'ghcr.io/${{ github.repository }}/postgres:17-alpine-logical'
+        image: 'ghcr.io/innotrafik/electric/postgres:17-alpine-logical'
         credentials:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
@@ -176,7 +176,7 @@ jobs:
       TEST_POOL_SIZE: 20
     services:
       postgres:
-        image: 'ghcr.io/${{ github.repository }}/postgres:17-alpine-logical'
+        image: 'ghcr.io/innotrafik/electric/postgres:17-alpine-logical'
         credentials:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
@@ -211,7 +211,7 @@ jobs:
       POSTGRES_VERSION: '170000'
     services:
       postgres:
-        image: 'ghcr.io/${{ github.repository }}/postgres:17-alpine-logical'
+        image: 'ghcr.io/innotrafik/electric/postgres:17-alpine-logical'
         credentials:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
